@@ -28,6 +28,24 @@ app.get("/api/data", (req, res) => {
   res.json({ data: [1, 2, 3] });
 });
 
-app.listen(PORT, () => {
+// Express 5 touch-ups:
+// - Express 5 forwards rejected promises from async route handlers to the
+//   error middleware automatically, but we still need an explicit 404
+//   handler and a final error handler, since Express 5 no longer provides
+//   an implicit default 404 body in the same shape as Express 4.
+app.use((req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
+
+// Express 5 error-handling middleware must still take 4 args to be
+// recognized as an error handler.
+app.use((err, req, res, next) => {
+  console.error("Unhandled error:", err);
+  res.status(500).json({ error: "Internal server error" });
+});
+
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+module.exports = server;
